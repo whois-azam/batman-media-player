@@ -70,9 +70,10 @@ public class DeviceManager {
         if (mCategory == DeviceCategory.TV) {
             return NavigationMode.TV_HEADER;
         }
-        if (mCategory == DeviceCategory.TABLET || 
-            mCategory == DeviceCategory.CHROMEBOOK_DESKTOP || 
-            mCategory == DeviceCategory.FOLDABLE) {
+        // Only use the side rail when horizontal width has room for it without cramping content
+        if ((mCategory == DeviceCategory.TABLET ||
+             mCategory == DeviceCategory.CHROMEBOOK_DESKTOP ||
+             mCategory == DeviceCategory.FOLDABLE) && mWidthDp >= 540) {
             return NavigationMode.NAVIGATION_RAIL;
         }
         return NavigationMode.BOTTOM_NAV;

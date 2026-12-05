@@ -4,6 +4,20 @@ All notable changes to the Batman Universal Media Player project will be documen
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [1.1] - 2026-12-05
+
+### Added
+- Simple mobile ad blocking (`BatmanAdBlocker.java`) with network-level filtering, cosmetic banner hiding, `window.open` suppression, a Settings toggle, and a per-session blocked counter.
+- WebView viewport meta injection (`width=device-width, initial-scale=1.0`) and CSS overflow guards (`overflow-x: hidden`, `box-sizing: border-box`) for narrow phone screens.
+
+### Fixed
+- Settings dialog (`dialog_settings.xml`, `SettingsDialog.java`) no longer uses a hardcoded `860dp` width on phones; screens under `600dp` switch to a scrollable horizontal category bar above full-width options.
+- Bookmarks and Profile dialogs (`BookmarksDialog.java`, `ProfileDialog.java`) size to the available screen width, compact the delete button width, wrap narrow screens in a `ScrollView`, and scale avatar grids for `360dp-430dp` portrait widths.
+- Offline error overlay (`view_error_offline.xml`) uses weighted buttons instead of fixed `160dp` widths that clipped on `360dp` screens.
+- Onboarding (`activity_onboarding.xml`, `OnboardingActivity.java`) scales the 6 accent dots and avatar row to fit `360dp` portrait screens without cutting off items or clipping wrapped button labels.
+- `DeviceManager` falls back to bottom navigation when screen width drops below `540dp` on foldables or split-screen views.
+- Native player overlay (`NativeMediaPlayerView.java`) ellipsizes long titles and tightens scrubber bar padding on narrow portrait phones.
+
 ## [1.0.0] - 2026-11-08
 
 ### Added

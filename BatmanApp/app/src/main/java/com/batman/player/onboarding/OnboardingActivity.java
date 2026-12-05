@@ -198,9 +198,13 @@ public class OnboardingActivity extends Activity {
 
         updateThemeButtons();
 
-        // Create 6 accent dots
-        int dotSize = (int) (40 * getResources().getDisplayMetrics().density);
-        int dotMargin = (int) (6 * getResources().getDisplayMetrics().density);
+        // Size the 6 accent dots dynamically so all 6 fit inside 360dp portrait width
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        int screenWidthDp = (int) (dm.widthPixels / dm.density);
+        int dotDp = (screenWidthDp < 420) ? 32 : 40;
+        int marginDp = (screenWidthDp < 420) ? 4 : 6;
+        int dotSize = (int) (dotDp * dm.density);
+        int dotMargin = (int) (marginDp * dm.density);
 
         for (int i = 0; i < ThemeManager.PRESET_ACCENTS.length; i++) {
             final int accentColor = ThemeManager.PRESET_ACCENTS[i];

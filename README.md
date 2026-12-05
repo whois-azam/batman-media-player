@@ -1,6 +1,6 @@
 # Batman
 
-Batman is an Android app I made to make watching websites less painful. It opens the sites you already use in a clean full-window view, plays their videos with its own player, and changes its layout depending on whether you're on a phone, a tablet or a TV.
+Batman is an Android app I made to make watching websites less painful. It opens the sites you already use in a clean full-window view, plays their videos with its own player, blocks mobile ad junk, and changes its layout depending on whether you're on a phone, a tablet or a TV.
 
 It works on phones, tablets, foldables, Chromebooks, Android TV and Google TV.
 
@@ -18,6 +18,8 @@ Normal browsers don't always handle video sites well. They lag, they freeze, and
 
 - **EXP PLAYER.** This is the built-in player, built on ExoPlayer. It picks the video out of the page and plays it while keeping your session cookies, User-Agent and origin headers, which helps avoid buffering issues and captchas.
 - **Pick your player.** Use EXP PLAYER (recommended) or the site's own player. You choose at first launch and can switch in Settings whenever.
+- **Simple ad blocking.** Blocks common ad networks, popunder redirects, `window.open` hijacks, and banner ad containers by default. Toggle it on or off under Settings > Browsing, where you can also check how many requests were blocked in the current session.
+- **Mobile portrait fit.** Dialogs, onboarding steps, player controls, and injected webpage viewport rules fit 360px to 430px vertical phone screens without horizontal scrolling or cut-off buttons.
 - **Seek jumps.** Rewind and fast-forward by 5s, 10s (default), 15s or 30s.
 - **Layout that fits the device.** Phones get a bottom bar (Player, Bookmarks, Profile, Settings). Tablets get a slim side rail. TVs get a layout made for a remote and D-pad.
 - **Small footprint.** It's pure Java bytecode with no heavy native libraries.
@@ -35,10 +37,10 @@ Get the latest files from the [Releases](../../releases) page.
 
 | File | Use it for |
 |---|---|
-| `Batman-v1.0.0-universal.apk` | Any Android 9.0 (API 28) or newer device. If you're not sure, take this one. |
-| `Batman-v1.0.0-arm32.apk` | Older phones, tablets, TVs and streaming sticks with a 32-bit (armeabi-v7a) processor. |
-| `Batman-v1.0.0-arm64.apk` | Newer devices with a 64-bit (arm64-v8a) processor. |
-| `Batman-v1.0.0.aab` | App Bundle, if you want to publish it to a store. |
+| `Batman-v1.1-universal.apk` | Any Android 9.0 (API 28) or newer device. If you're not sure, take this one. |
+| `Batman-v1.1-arm32.apk` | Older phones, tablets, TVs and streaming sticks with a 32-bit (armeabi-v7a) processor. |
+| `Batman-v1.1-arm64.apk` | Newer devices with a 64-bit (arm64-v8a) processor. |
+| `Batman-v1.1.aab` | App Bundle, if you want to publish it to a store. |
 
 ---
 
@@ -46,7 +48,7 @@ Get the latest files from the [Releases](../../releases) page.
 
 ### Phone or tablet
 
-1. Download `Batman-v1.0.0-universal.apk` (or the `arm64` one).
+1. Download `Batman-v1.1-universal.apk` (or the `arm64` one).
 2. Tap the file in your browser or file manager.
 3. If Android asks, allow installs from that source.
 4. Tap Install, then open Batman from your app drawer.
@@ -57,7 +59,7 @@ Use whichever of these is easiest for you.
 
 **Send Files to TV**
 1. Install **Send Files to TV** on your phone and on the TV from the Play Store.
-2. Download `Batman-v1.0.0-arm32.apk` (or the universal one) to your phone.
+2. Download `Batman-v1.1-arm32.apk` (or the universal one) to your phone.
 3. Open the app on your phone, tap **Send** and pick the APK.
 4. Accept the file on the TV. It goes into Downloads.
 5. Open a file manager on the TV (File Commander, AnExplorer) and install it.
@@ -75,7 +77,7 @@ Use whichever of these is easiest for you.
 **ADB (Wi-Fi or USB)**
 ```bash
 adb connect <your-tv-ip-address>:5555
-adb install -r Batman-v1.0.0-arm32.apk
+adb install -r Batman-v1.1-arm32.apk
 ```
 
 ---

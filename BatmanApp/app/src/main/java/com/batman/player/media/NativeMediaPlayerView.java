@@ -11,7 +11,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -158,14 +160,18 @@ public class NativeMediaPlayerView extends FrameLayout implements
         mControlsOverlay.setBackgroundColor(Color.parseColor("#4D000000")); // Subtle dark scrim
         addView(mControlsOverlay, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
-        int pad = dp(16);
+        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        boolean isNarrow = (dm.widthPixels / dm.density) < 420f;
+        int pad = isNarrow ? dp(10) : dp(16);
+        int btnSize = isNarrow ? dp(40) : dp(44);
+        int centerGap = isNarrow ? dp(16) : dp(24);
 
         // --- TOP BAR ---
         mTopBar = new LinearLayout(context);
         mTopBar.setId(View.generateViewId());
         mTopBar.setOrientation(LinearLayout.HORIZONTAL);
         mTopBar.setGravity(Gravity.CENTER_VERTICAL);
-        mTopBar.setPadding(pad, dp(12), pad, dp(12));
+        mTopBar.setPadding(pad, dp(10), pad, dp(10));
 
         GradientDrawable topBg = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
@@ -173,7 +179,7 @@ public class NativeMediaPlayerView extends FrameLayout implements
         );
         mTopBar.setBackground(topBg);
 
-        mBtnClose = createIconButton(context, R.drawable.ic_home, "Close player");
+        mBtnClose = createIconButton(context, R.drawable.ic_home, "Close player", btnSize);
         mBtnClose.setOnClickListener(v -> {
             if (mListener != null) mListener.onCloseRequested();
         });
@@ -181,17 +187,18 @@ public class NativeMediaPlayerView extends FrameLayout implements
 
         mTitleView = new TextView(context);
         mTitleView.setTextColor(Color.WHITE);
-        mTitleView.setTextSize(16f);
+        mTitleView.setTextSize(isNarrow ? 14f : 16f);
         mTitleView.setSingleLine(true);
-        mTitleView.setPadding(dp(12), 0, dp(12), 0);
+        mTitleView.setEllipsize(TextUtils.TruncateAt.END);
+        mTitleView.setPadding(dp(10), 0, dp(10), 0);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
         mTopBar.addView(mTitleView, tlp);
 
         mAspectLabel = new TextView(context);
         mAspectLabel.setTextColor(Color.parseColor("#3D9BE9"));
-        mAspectLabel.setTextSize(13f);
+        mAspectLabel.setTextSize(isNarrow ? 12f : 13f);
         mAspectLabel.setText(AspectRatioMode.getLabel(mAspectRatioMode));
-        mAspectLabel.setPadding(dp(8), dp(4), dp(8), dp(4));
+        mAspectLabel.setPadding(dp(8), dp(6), dp(8), dp(6));
         mAspectLabel.setBackground(createButtonBorder());
         mAspectLabel.setFocusable(true);
         mAspectLabel.setOnClickListener(v -> cycleAspectRatio());
@@ -207,22 +214,22 @@ public class NativeMediaPlayerView extends FrameLayout implements
         mCenterControls.setOrientation(LinearLayout.HORIZONTAL);
         mCenterControls.setGravity(Gravity.CENTER);
 
-        mBtnRewind = createIconButton(context, R.drawable.ic_refresh, "Rewind " + mSeekDurationSeconds + "s");
+        mBtnRewind = createIconButton(context, R.drawable.ic_refresh, "Rewind " + mSeekDurationSeconds + "s", btnSize);
         mBtnRewind.setOnClickListener(v -> seekRelative(-mSeekDurationSeconds * 1000));
         mCenterControls.addView(mBtnRewind);
 
         View spacer1 = new View(context);
-        mCenterControls.addView(spacer1, new LinearLayout.LayoutParams(dp(24), 1));
+        mCenterControls.addView(spacer1, new LinearLayout.LayoutParams(centerGap, 1));
 
-        mBtnPlayPause = createIconButton(context, R.drawable.ic_refresh, "Play/Pause");
-        mBtnPlayPause.setPadding(dp(16), dp(16), dp(16), dp(16));
+        mBtnPlayPause = createIconButton(context, R.drawable.ic_refresh, "Play/Pause", btnSize + dp(4));
+        mBtnPlayPause.setPadding(dp(12), dp(12), dp(12), dp(12));
         mBtnPlayPause.setOnClickListener(v -> togglePlayPause());
         mCenterControls.addView(mBtnPlayPause);
 
         View spacer2 = new View(context);
-        mCenterControls.addView(spacer2, new LinearLayout.LayoutParams(dp(24), 1));
+        mCenterControls.addView(spacer2, new LinearLayout.LayoutParams(centerGap, 1));
 
-        mBtnForward = createIconButton(context, R.drawable.ic_refresh, "Forward " + mSeekDurationSeconds + "s");
+        mBtnForward = createIconButton(context, R.drawable.ic_refresh, "Forward " + mSeekDurationSeconds + "s", btnSize);
         mBtnForward.setOnClickListener(v -> seekRelative(mSeekDurationSeconds * 1000));
         mCenterControls.addView(mBtnForward);
 
@@ -235,7 +242,7 @@ public class NativeMediaPlayerView extends FrameLayout implements
         mBottomBar = new LinearLayout(context);
         mBottomBar.setOrientation(LinearLayout.HORIZONTAL);
         mBottomBar.setGravity(Gravity.CENTER_VERTICAL);
-        mBottomBar.setPadding(pad, dp(12), pad, dp(16));
+        mBottomBar.setPadding(pad, dp(10), pad, dp(14));
 
         GradientDrawable botBg = new GradientDrawable(
                 GradientDrawable.Orientation.BOTTOM_TOP,
@@ -245,23 +252,26 @@ public class NativeMediaPlayerView extends FrameLayout implements
 
         mCurrentTimeView = new TextView(context);
         mCurrentTimeView.setTextColor(Color.WHITE);
-        mCurrentTimeView.setTextSize(13f);
+        mCurrentTimeView.setTextSize(isNarrow ? 11.5f : 13f);
+        mCurrentTimeView.setSingleLine(true);
         mCurrentTimeView.setText("00:00");
         mBottomBar.addView(mCurrentTimeView);
 
         mSeekBar = new SeekBar(context);
         mSeekBar.setMax(1000);
-        mSeekBar.setPadding(dp(12), 0, dp(12), 0);
+        mSeekBar.setPadding(isNarrow ? dp(6) : dp(12), 0, isNarrow ? dp(6) : dp(12), 0);
         LinearLayout.LayoutParams skLp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
         mBottomBar.addView(mSeekBar, skLp);
 
         mDurationView = new TextView(context);
         mDurationView.setTextColor(Color.parseColor("#9AA4B2"));
-        mDurationView.setTextSize(13f);
+        mDurationView.setTextSize(isNarrow ? 11.5f : 13f);
+        mDurationView.setSingleLine(true);
+        mDurationView.setPadding(0, 0, dp(8), 0);
         mDurationView.setText("00:00");
         mBottomBar.addView(mDurationView);
 
-        mBtnFullscreen = createIconButton(context, R.drawable.ic_settings, "Toggle fullscreen");
+        mBtnFullscreen = createIconButton(context, R.drawable.ic_settings, "Toggle fullscreen", btnSize);
         mBtnFullscreen.setOnClickListener(v -> toggleFullscreen());
         mBottomBar.addView(mBtnFullscreen);
 
@@ -304,7 +314,7 @@ public class NativeMediaPlayerView extends FrameLayout implements
         });
     }
 
-    private ImageButton createIconButton(Context context, int resId, String contentDesc) {
+    private ImageButton createIconButton(Context context, int resId, String contentDesc, int sizePx) {
         ImageButton btn = new ImageButton(context);
         btn.setImageResource(resId);
         btn.setContentDescription(contentDesc);
@@ -312,7 +322,7 @@ public class NativeMediaPlayerView extends FrameLayout implements
         btn.setPadding(dp(10), dp(10), dp(10), dp(10));
         btn.setScaleType(ImageView.ScaleType.FIT_CENTER);
         btn.setFocusable(true);
-        btn.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
+        btn.setLayoutParams(new LinearLayout.LayoutParams(sizePx, sizePx));
         return btn;
     }
 

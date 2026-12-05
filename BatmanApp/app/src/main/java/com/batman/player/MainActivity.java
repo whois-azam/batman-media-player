@@ -109,6 +109,7 @@ public class MainActivity extends Activity implements
     private LinearLayout mNonVideoToastContainer;
 
     // State
+    private BatmanWebViewClient mWebViewClient;
     private String mCurrentUrl = "";
     private String mCurrentTitle = "Batman";
     private boolean mIsFullscreen = false;
@@ -257,13 +258,18 @@ public class MainActivity extends Activity implements
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(mWebView, true);
 
-        mWebView.setWebViewClient(new BatmanWebViewClient(this));
+        boolean isMobile = (mDeviceManager == null || !mDeviceManager.isTelevision());
+        mWebViewClient = new BatmanWebViewClient(this, mPrefs, isMobile);
+        mWebView.setWebViewClient(mWebViewClient);
         mWebView.setWebChromeClient(new BatmanWebChromeClient(this));
         mWebView.addJavascriptInterface(new BatmanVideoBridge(this), "BatmanBridge");
 
         mWebView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         mWebView.setBackgroundColor(Color.parseColor("#10141A"));
         mWebView.setScrollbarFadingEnabled(true);
+        if (isMobile) {
+            mWebView.setHorizontalScrollBarEnabled(false);
+        }
     }
 
     private void setupNativePlayer() {
@@ -745,6 +751,21 @@ public class MainActivity extends Activity implements
         }
     }
 
+    @Override
+    public void onAdBlockChanged(boolean enabled) {
+        if (mWebView != null) {
+            mWebView.reload();
+        }
+    }
+
+    @Override
+    public int getBlockedAdsCount() {
+        if (mWebViewClient != null && mWebViewClient.getAdBlocker() != null) {
+            return mWebViewClient.getAdBlocker().getBlockedCount();
+        }
+        return 0;
+    }
+
     // BookmarksDialog.BookmarkListener Callbacks
     @Override
     public void onBookmarkSelected(String url) {
@@ -786,6 +807,9 @@ public class MainActivity extends Activity implements
         super.onConfigurationChanged(newConfig);
         // Refresh adaptive layouts when screen rotates or unfolds
         mDeviceManager = new DeviceManager(this);
+        if (mWebViewClient != null) {
+            mWebViewClient.setEnforceMobileViewport(!mDeviceManager.isTelevision());
+        }
         applyAdaptiveLayout();
     }
 

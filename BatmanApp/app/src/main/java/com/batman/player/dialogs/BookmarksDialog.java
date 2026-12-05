@@ -7,6 +7,8 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -58,16 +60,23 @@ public class BookmarksDialog extends Dialog {
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
 
+        DisplayMetrics dm = getContext().getResources().getDisplayMetrics();
+        int screenW = dm.widthPixels;
+        int screenH = dm.heightPixels;
+        boolean isNarrow = (screenW / dm.density) < 520f;
+        int rootPad = isNarrow ? dp(12) : dp(20);
+        int cardPad = isNarrow ? dp(14) : dp(20);
+
         LinearLayout root = new LinearLayout(getContext());
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setBackgroundColor(Color.parseColor("#CC080C10"));
-        root.setPadding(dp(20), dp(20), dp(20), dp(20));
+        root.setPadding(rootPad, rootPad, rootPad, rootPad);
 
         // Card Container
         LinearLayout card = new LinearLayout(getContext());
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(20), dp(20), dp(20), dp(20));
+        card.setPadding(cardPad, cardPad, cardPad, cardPad);
 
         GradientDrawable cardBg = new GradientDrawable();
         cardBg.setColor(Color.parseColor("#141A22"));
@@ -75,7 +84,9 @@ public class BookmarksDialog extends Dialog {
         cardBg.setStroke(dp(1), Color.parseColor("#252E3B"));
         card.setBackground(cardBg);
 
-        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(540), dp(480));
+        int cardW = isNarrow ? ViewGroup.LayoutParams.MATCH_PARENT : Math.min(dp(540), screenW - dp(40));
+        int cardH = Math.min(dp(520), (int) (screenH * 0.86f));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(cardW, cardH);
         cardLp.gravity = Gravity.CENTER;
         card.setLayoutParams(cardLp);
 
@@ -83,14 +94,17 @@ public class BookmarksDialog extends Dialog {
         LinearLayout header = new LinearLayout(getContext());
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(0, 0, 0, dp(14));
+        header.setPadding(0, 0, 0, dp(12));
 
         TextView tvTitle = new TextView(getContext());
         tvTitle.setText("Bookmarks & Saved Streams");
         tvTitle.setTextColor(Color.WHITE);
-        tvTitle.setTextSize(18f);
+        tvTitle.setTextSize(isNarrow ? 16f : 18f);
+        tvTitle.setSingleLine(true);
+        tvTitle.setEllipsize(TextUtils.TruncateAt.END);
         tvTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        titleLp.setMarginEnd(dp(8));
         header.addView(tvTitle, titleLp);
 
         Button btnClose = new Button(getContext());
@@ -98,6 +112,10 @@ public class BookmarksDialog extends Dialog {
         btnClose.setTextColor(Color.parseColor("#9AA4B2"));
         btnClose.setTextSize(13f);
         btnClose.setAllCaps(false);
+        btnClose.setMinWidth(0);
+        btnClose.setMinimumWidth(0);
+        btnClose.setMinHeight(0);
+        btnClose.setMinimumHeight(dp(36));
         btnClose.setBackground(createButtonBg(Color.parseColor("#1F2733"), Color.parseColor("#2E3A4B")));
         btnClose.setPadding(dp(14), dp(6), dp(14), dp(6));
         btnClose.setOnClickListener(v -> dismiss());
@@ -113,10 +131,11 @@ public class BookmarksDialog extends Dialog {
         Button btnAddCurrent = new Button(getContext());
         btnAddCurrent.setText("+ Bookmark Page");
         btnAddCurrent.setTextColor(Color.WHITE);
-        btnAddCurrent.setTextSize(13f);
+        btnAddCurrent.setTextSize(isNarrow ? 12f : 13f);
         btnAddCurrent.setAllCaps(false);
+        btnAddCurrent.setMinHeight(dp(42));
         btnAddCurrent.setBackground(createButtonBg(mPrefs.getAccentColor(), Color.TRANSPARENT));
-        btnAddCurrent.setPadding(dp(12), dp(8), dp(12), dp(8));
+        btnAddCurrent.setPadding(dp(8), dp(8), dp(8), dp(8));
         btnAddCurrent.setOnClickListener(v -> promptAddCurrent());
         LinearLayout.LayoutParams btnAddLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         btnAddLp.setMarginEnd(dp(6));
@@ -125,10 +144,11 @@ public class BookmarksDialog extends Dialog {
         Button btnOpenUrl = new Button(getContext());
         btnOpenUrl.setText("Open Custom URL");
         btnOpenUrl.setTextColor(Color.WHITE);
-        btnOpenUrl.setTextSize(13f);
+        btnOpenUrl.setTextSize(isNarrow ? 12f : 13f);
         btnOpenUrl.setAllCaps(false);
+        btnOpenUrl.setMinHeight(dp(42));
         btnOpenUrl.setBackground(createButtonBg(Color.parseColor("#263242"), Color.parseColor("#3B4B61")));
-        btnOpenUrl.setPadding(dp(12), dp(8), dp(12), dp(8));
+        btnOpenUrl.setPadding(dp(8), dp(8), dp(8), dp(8));
         btnOpenUrl.setOnClickListener(v -> promptOpenUrl());
         LinearLayout.LayoutParams btnOpenLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         btnOpenLp.setMarginStart(dp(6));
@@ -196,6 +216,8 @@ public class BookmarksDialog extends Dialog {
             titleTv.setText(b.getTitle());
             titleTv.setTextColor(Color.WHITE);
             titleTv.setTextSize(14f);
+            titleTv.setMaxLines(2);
+            titleTv.setEllipsize(TextUtils.TruncateAt.END);
             titleTv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             textCol.addView(titleTv);
 
@@ -204,17 +226,25 @@ public class BookmarksDialog extends Dialog {
             urlTv.setTextColor(Color.parseColor("#7E8E9F"));
             urlTv.setTextSize(12f);
             urlTv.setSingleLine(true);
+            urlTv.setEllipsize(TextUtils.TruncateAt.END);
             textCol.addView(urlTv);
 
             row.addView(textCol, textLp);
 
-            // Delete Button
+            // Delete Button (compact width so Android's 88dp default Button minWidth does not crowd text)
             Button btnDel = new Button(getContext());
             btnDel.setText("X");
             btnDel.setTextColor(Color.parseColor("#FF6B6B"));
             btnDel.setTextSize(12f);
+            btnDel.setMinWidth(0);
+            btnDel.setMinimumWidth(0);
+            btnDel.setMinHeight(0);
+            btnDel.setMinimumHeight(0);
             btnDel.setBackground(createButtonBg(Color.parseColor("#291515"), Color.parseColor("#4D2020")));
-            btnDel.setPadding(dp(10), dp(4), dp(10), dp(4));
+            btnDel.setPadding(0, 0, 0, 0);
+            LinearLayout.LayoutParams delLp = new LinearLayout.LayoutParams(dp(36), dp(36));
+            delLp.setMarginStart(dp(8));
+            btnDel.setLayoutParams(delLp);
             btnDel.setOnClickListener(v -> {
                 mPrefs.removeBookmark(b.getUrl());
                 loadBookmarks();

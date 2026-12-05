@@ -212,8 +212,8 @@ run_cmd([
     "--manifest", manifest_file,
     "--min-sdk-version", "28",
     "--target-sdk-version", "34",
-    "--version-code", "1",
-    "--version-name", "1.0.0",
+    "--version-code", "2",
+    "--version-name", "1.1",
     "--java", gen_dir,
     "-o", base_unaligned_apk,
     "--auto-add-overlay",
@@ -343,17 +343,17 @@ def build_apk_variant(variant_name, output_filename, abi_dirs=None):
 
 # 8. Build Release Variants
 print("\n>>> Building Release Variants <<<")
-apk_universal = build_apk_variant("universal", "Batman-v1.0.0-universal.apk")
-apk_arm32 = build_apk_variant("arm32", "Batman-v1.0.0-arm32.apk", abi_dirs=["armeabi-v7a"])
-apk_arm64 = build_apk_variant("arm64", "Batman-v1.0.0-arm64.apk", abi_dirs=["arm64-v8a"])
+apk_universal = build_apk_variant("universal", "Batman-v1.1-universal.apk")
+apk_arm32 = build_apk_variant("arm32", "Batman-v1.1-arm32.apk", abi_dirs=["armeabi-v7a"])
+apk_arm64 = build_apk_variant("arm64", "Batman-v1.1-arm64.apk", abi_dirs=["arm64-v8a"])
 
 # Standard alias APK
 shutil.copyfile(apk_universal, os.path.join(base_dir, "Batman.apk"))
 shutil.copyfile(apk_universal, os.path.join(workspace_root, "Batman.apk"))
 
 # 9. Create App Bundle archive
-aab_path = os.path.join(workspace_root, "Batman-v1.0.0.aab")
-app_aab_path = os.path.join(base_dir, "Batman-v1.0.0.aab")
+aab_path = os.path.join(workspace_root, "Batman-v1.1.aab")
+app_aab_path = os.path.join(base_dir, "Batman-v1.1.aab")
 with zipfile.ZipFile(aab_path, 'w', zipfile.ZIP_DEFLATED) as aab_zip:
     aab_zip.write(classes_dex, "base/dex/classes.dex")
     if os.path.exists(assets_dir):
@@ -375,9 +375,9 @@ print(f"Created App Bundle: {aab_path} ({os.path.getsize(aab_path):,} bytes)")
 
 print("\n" + "=" * 60)
 print("ALL RELEASE ARTIFACTS BUILT AND SIGNED SUCCESSFULLY!")
-print("Universal APK: Batman-v1.0.0-universal.apk")
-print("ARM32 APK:     Batman-v1.0.0-arm32.apk")
-print("ARM64 APK:     Batman-v1.0.0-arm64.apk")
+print("Universal APK: Batman-v1.1-universal.apk")
+print("ARM32 APK:     Batman-v1.1-arm32.apk")
+print("ARM64 APK:     Batman-v1.1-arm64.apk")
 print("Standard APK:  Batman.apk")
-print("App Bundle:    Batman-v1.0.0.aab")
+print("App Bundle:    Batman-v1.1.aab")
 print("=" * 60 + "\n")

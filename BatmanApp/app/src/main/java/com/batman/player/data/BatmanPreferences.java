@@ -32,6 +32,7 @@ public class BatmanPreferences {
     private static final String KEY_HISTORY = "history_json";
     private static final String KEY_PLAYER_ENGINE = "player_engine";
     private static final String KEY_SEEK_DURATION = "seek_duration_seconds";
+    private static final String KEY_AD_BLOCK_ENABLED = "ad_block_enabled";
 
     public static final String PLAYER_EXP = "exp_player";
     public static final String PLAYER_WEBSITE = "website_default";
@@ -158,6 +159,14 @@ public class BatmanPreferences {
 
     public void setSeekDurationSeconds(int seconds) {
         mPrefs.edit().putInt(KEY_SEEK_DURATION, seconds).apply();
+    }
+
+    public boolean isAdBlockEnabled() {
+        return mPrefs.getBoolean(KEY_AD_BLOCK_ENABLED, true);
+    }
+
+    public void setAdBlockEnabled(boolean enabled) {
+        mPrefs.edit().putBoolean(KEY_AD_BLOCK_ENABLED, enabled).apply();
     }
 
     // Bookmarks Management

@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +15,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -50,16 +52,22 @@ public class ProfileDialog extends Dialog {
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
 
+        DisplayMetrics dm = getContext().getResources().getDisplayMetrics();
+        float widthDp = dm.widthPixels / dm.density;
+        boolean isNarrow = widthDp < 520f;
+        int rootPad = isNarrow ? dp(12) : dp(20);
+        int cardPad = isNarrow ? dp(16) : dp(20);
+
         LinearLayout root = new LinearLayout(getContext());
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setBackgroundColor(Color.parseColor("#CC080C10"));
-        root.setPadding(dp(20), dp(20), dp(20), dp(20));
+        root.setPadding(rootPad, rootPad, rootPad, rootPad);
 
         // Card Container
         LinearLayout card = new LinearLayout(getContext());
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(20), dp(20), dp(20), dp(20));
+        card.setPadding(cardPad, cardPad, cardPad, cardPad);
 
         GradientDrawable cardBg = new GradientDrawable();
         cardBg.setColor(Color.parseColor("#141A22"));
@@ -67,9 +75,17 @@ public class ProfileDialog extends Dialog {
         cardBg.setStroke(dp(1), Color.parseColor("#252E3B"));
         card.setBackground(cardBg);
 
-        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(dp(480), ViewGroup.LayoutParams.WRAP_CONTENT);
+        int cardW = isNarrow ? ViewGroup.LayoutParams.MATCH_PARENT : Math.min(dp(480), dm.widthPixels - dp(40));
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(cardW, ViewGroup.LayoutParams.WRAP_CONTENT);
         cardLp.gravity = Gravity.CENTER;
         card.setLayoutParams(cardLp);
+
+        ScrollView scroll = new ScrollView(getContext());
+        scroll.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout inner = new LinearLayout(getContext());
+        inner.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(inner);
+        card.addView(scroll);
 
         // Header Row
         LinearLayout header = new LinearLayout(getContext());
@@ -90,12 +106,16 @@ public class ProfileDialog extends Dialog {
         btnClose.setTextColor(Color.parseColor("#9AA4B2"));
         btnClose.setTextSize(13f);
         btnClose.setAllCaps(false);
+        btnClose.setMinWidth(0);
+        btnClose.setMinimumWidth(0);
+        btnClose.setMinHeight(0);
+        btnClose.setMinimumHeight(dp(36));
         btnClose.setBackground(createButtonBg(Color.parseColor("#1F2733"), Color.parseColor("#2E3A4B")));
         btnClose.setPadding(dp(14), dp(6), dp(14), dp(6));
         btnClose.setOnClickListener(v -> dismiss());
         header.addView(btnClose);
 
-        card.addView(header);
+        inner.addView(header);
 
         Profile current = mPrefs.getProfile();
         mSelectedAvatarId = current.getAvatarId();
@@ -106,7 +126,7 @@ public class ProfileDialog extends Dialog {
         lblName.setTextColor(Color.parseColor("#9AA4B2"));
         lblName.setTextSize(12f);
         lblName.setPadding(0, dp(6), 0, dp(4));
-        card.addView(lblName);
+        inner.addView(lblName);
 
         final EditText inputName = new EditText(getContext());
         inputName.setText(current.getName());
@@ -115,7 +135,7 @@ public class ProfileDialog extends Dialog {
         inputName.setSingleLine(true);
         inputName.setBackground(createButtonBg(Color.parseColor("#1C2430"), Color.parseColor("#2E3B4D")));
         inputName.setPadding(dp(12), dp(10), dp(12), dp(10));
-        card.addView(inputName);
+        inner.addView(inputName);
 
         // Avatar Picker Header
         TextView lblAvatar = new TextView(getContext());
@@ -123,13 +143,20 @@ public class ProfileDialog extends Dialog {
         lblAvatar.setTextColor(Color.parseColor("#9AA4B2"));
         lblAvatar.setTextSize(12f);
         lblAvatar.setPadding(0, dp(16), 0, dp(8));
-        card.addView(lblAvatar);
+        inner.addView(lblAvatar);
 
         // 4x2 Grid for Avatars
         GridLayout grid = new GridLayout(getContext());
         grid.setColumnCount(4);
         grid.setRowCount(2);
         grid.setAlignmentMode(GridLayout.ALIGN_BOUNDS);
+        LinearLayout.LayoutParams gridLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        gridLp.gravity = Gravity.CENTER_HORIZONTAL;
+        grid.setLayoutParams(gridLp);
+
+        int avatarDp = (widthDp < 420f) ? 46 : 56;
+        int avatarMarginDp = (widthDp < 420f) ? 4 : 6;
 
         final TextView txtAvatarName = new TextView(getContext());
         txtAvatarName.setText(AvatarView.AVATAR_NAMES[mSelectedAvatarId]);
@@ -148,9 +175,9 @@ public class ProfileDialog extends Dialog {
             av.setClickable(true);
 
             GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
-            glp.width = dp(56);
-            glp.height = dp(56);
-            glp.setMargins(dp(6), dp(6), dp(6), dp(6));
+            glp.width = dp(avatarDp);
+            glp.height = dp(avatarDp);
+            glp.setMargins(dp(avatarMarginDp), dp(avatarMarginDp), dp(avatarMarginDp), dp(avatarMarginDp));
             av.setLayoutParams(glp);
 
             av.setOnClickListener(v -> {
@@ -165,8 +192,8 @@ public class ProfileDialog extends Dialog {
             grid.addView(av);
         }
 
-        card.addView(grid);
-        card.addView(txtAvatarName);
+        inner.addView(grid);
+        inner.addView(txtAvatarName);
 
         // Save Button
         Button btnSave = new Button(getContext());
@@ -187,7 +214,7 @@ public class ProfileDialog extends Dialog {
             Toast.makeText(getContext(), "Profile updated", Toast.LENGTH_SHORT).show();
             dismiss();
         });
-        card.addView(btnSave);
+        inner.addView(btnSave);
 
         root.addView(card);
         setContentView(root);

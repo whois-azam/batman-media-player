@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#10141A"
-    android:padding="24dp">
+    android:padding="16dp">
 
     <!-- Top Branding & Step Indicator -->
     <LinearLayout
@@ -99,10 +99,12 @@
                     <Button
                         android:id="@+id/btn_preset_archive"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="#181E26"
+                        android:minHeight="44dp"
+                        android:padding="8dp"
                         android:text="Internet Archive"
                         android:textAllCaps="false"
                         android:textColor="#3D9BE9"
@@ -111,10 +113,12 @@
                     <Button
                         android:id="@+id/btn_preset_publicdomain"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:background="#181E26"
+                        android:minHeight="44dp"
+                        android:padding="8dp"
                         android:text="Public Domain Movies"
                         android:textAllCaps="false"
                         android:textColor="#9AA4B2"
@@ -279,7 +283,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="12dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -332,30 +336,30 @@
 
                     <com.batman.player.views.AvatarView
                         android:id="@+id/avatar_0"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_margin="6dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="4dp"
                         android:focusable="true" />
 
                     <com.batman.player.views.AvatarView
                         android:id="@+id/avatar_1"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_margin="6dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="4dp"
                         android:focusable="true" />
 
                     <com.batman.player.views.AvatarView
                         android:id="@+id/avatar_2"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_margin="6dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="4dp"
                         android:focusable="true" />
 
                     <com.batman.player.views.AvatarView
                         android:id="@+id/avatar_3"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_margin="6dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="4dp"
                         android:focusable="true" />
                 </LinearLayout>
 
@@ -368,30 +372,30 @@
 
                     <com.batman.player.views.AvatarView
                         android:id="@+id/avatar_4"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_margin="6dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="4dp"
                         android:focusable="true" />
 
                     <com.batman.player.views.AvatarView
                         android:id="@+id/avatar_5"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_margin="6dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="4dp"
                         android:focusable="true" />
 
                     <com.batman.player.views.AvatarView
                         android:id="@+id/avatar_6"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_margin="6dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="4dp"
                         android:focusable="true" />
 
                     <com.batman.player.views.AvatarView
                         android:id="@+id/avatar_7"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_margin="6dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="4dp"
                         android:focusable="true" />
                 </LinearLayout>
 
@@ -406,7 +410,7 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- ================= STEP 3: PERSONALIZATION ================= -->
+        <!-- ================= STEP 4: PERSONALIZATION ================= -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -416,7 +420,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="12dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -446,12 +450,16 @@
                     <Button
                         android:id="@+id/btn_theme_midnight"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:background="#1E2530"
                         android:gravity="center_vertical|start"
-                        android:paddingStart="16dp"
-                        android:text="●  Midnight Slate (Charcoal &amp; Cool Slate)"
+                        android:minHeight="44dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="10dp"
+                        android:text="Midnight Slate (Charcoal &amp; Cool Slate)"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp" />
@@ -459,12 +467,16 @@
                     <Button
                         android:id="@+id/btn_theme_ocean"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:background="#14222B"
                         android:gravity="center_vertical|start"
-                        android:paddingStart="16dp"
-                        android:text="○  Calm Ocean (Deep Blue &amp; Teal)"
+                        android:minHeight="44dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="10dp"
+                        android:text="Calm Ocean (Deep Blue &amp; Teal)"
                         android:textAllCaps="false"
                         android:textColor="#9AA4B2"
                         android:textSize="13sp" />
@@ -472,12 +484,16 @@
                     <Button
                         android:id="@+id/btn_theme_forest"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:background="#16241E"
                         android:gravity="center_vertical|start"
-                        android:paddingStart="16dp"
-                        android:text="○  Emerald Forest (Spruce &amp; Sage)"
+                        android:minHeight="44dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="10dp"
+                        android:text="Emerald Forest (Spruce &amp; Sage)"
                         android:textAllCaps="false"
                         android:textColor="#9AA4B2"
                         android:textSize="13sp" />
@@ -485,12 +501,16 @@
                     <Button
                         android:id="@+id/btn_theme_amoled"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
                         android:background="#0A0A0A"
                         android:gravity="center_vertical|start"
-                        android:paddingStart="16dp"
-                        android:text="○  Pure Black (AMOLED High Contrast)"
+                        android:minHeight="44dp"
+                        android:paddingStart="14dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="10dp"
+                        android:text="Pure Black (AMOLED High Contrast)"
                         android:textAllCaps="false"
                         android:textColor="#9AA4B2"
                         android:textSize="13sp" />
@@ -511,7 +531,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
+                    android:gravity="center"
                     android:orientation="horizontal">
 
                     <!-- 6 Accent Color buttons created dynamically -->

@@ -159,6 +159,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Player"
                 android:textColor="#3D9BE9"
                 android:textSize="11sp" />
@@ -186,6 +188,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Bookmarks"
                 android:textColor="#9AA4B2"
                 android:textSize="11sp" />
@@ -212,6 +216,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Profile"
                 android:textColor="#9AA4B2"
                 android:textSize="11sp" />
@@ -239,6 +245,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Settings"
                 android:textColor="#9AA4B2"
                 android:textSize="11sp" />
@@ -349,14 +357,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|center_horizontal"
+                android:layout_marginStart="16dp"
                 android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
                 android:background="#D9161E29"
                 android:elevation="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
+                android:paddingStart="14dp"
                 android:paddingTop="10dp"
-                android:paddingEnd="16dp"
+                android:paddingEnd="14dp"
                 android:paddingBottom="10dp"
                 android:visibility="gone">
 

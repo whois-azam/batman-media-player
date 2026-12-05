@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,6 +16,7 @@ import android.webkit.CookieManager;
 import android.webkit.WebStorage;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -33,6 +35,8 @@ public class SettingsDialog extends Dialog {
         void onHomeUrlChanged(String newUrl);
         void onReloadRequested();
         void onClearCacheRequested();
+        void onAdBlockChanged(boolean enabled);
+        int getBlockedAdsCount();
     }
 
     private final BatmanPreferences mPrefs;
@@ -40,11 +44,12 @@ public class SettingsDialog extends Dialog {
     private final DeviceManager mDeviceManager;
 
     private LinearLayout mOptionsContainer;
+    private LinearLayout mMobileCategoriesRow;
     private Button mCatAppearance;
     private Button mCatInterface;
     private Button mCatBrowsing;
     private Button mCatPlayback;
-    private Button mCatAbout;
+    private Button[] mMobileCatButtons = new Button[4];
 
     private int mSelectedCategory = 0;
 
@@ -72,6 +77,9 @@ public class SettingsDialog extends Dialog {
         mCatBrowsing = findViewById(R.id.cat_btn_browsing);
         mCatPlayback = findViewById(R.id.cat_btn_playback);
         mOptionsContainer = findViewById(R.id.settings_options_container);
+        mMobileCategoriesRow = findViewById(R.id.settings_categories_row);
+
+        configureResponsiveDialogLayout();
 
         Button btnClose = findViewById(R.id.btn_settings_close);
         if (btnClose != null) {
@@ -92,8 +100,111 @@ public class SettingsDialog extends Dialog {
         }
 
         selectCategory(0);
-        if (mCatAppearance != null) {
-            mCatAppearance.requestFocus();
+    }
+
+    private void configureResponsiveDialogLayout() {
+        DisplayMetrics dm = getContext().getResources().getDisplayMetrics();
+        float widthDp = dm.widthPixels / dm.density;
+        boolean isWide = widthDp >= 600f;
+
+        LinearLayout root = findViewById(R.id.settings_dialog_root);
+        LinearLayout card = findViewById(R.id.settings_card);
+        LinearLayout body = findViewById(R.id.settings_body_container);
+        HorizontalScrollView mobileScroll = findViewById(R.id.settings_categories_scroll_h);
+        LinearLayout desktopCol = findViewById(R.id.settings_categories_col);
+        View sep = findViewById(R.id.settings_body_separator);
+        ScrollView optionsScroll = findViewById(R.id.settings_options_scroll);
+
+        if (root != null) {
+            int pad = isWide ? dp(28) : dp(10);
+            root.setPadding(pad, pad, pad, pad);
+        }
+
+        if (card != null) {
+            int cardPad = isWide ? dp(20) : dp(14);
+            card.setPadding(cardPad, cardPad, cardPad, cardPad);
+            ViewGroup.LayoutParams clp = card.getLayoutParams();
+            if (isWide) {
+                clp.width = Math.min(dp(860), (int) (dm.widthPixels * 0.92f));
+                clp.height = Math.min(dp(540), (int) (dm.heightPixels * 0.88f));
+            } else {
+                clp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                clp.height = (int) (dm.heightPixels * 0.88f);
+            }
+            card.setLayoutParams(clp);
+        }
+
+        if (body != null) {
+            body.setOrientation(isWide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        }
+
+        if (isWide) {
+            if (mobileScroll != null) mobileScroll.setVisibility(View.GONE);
+            if (desktopCol != null) desktopCol.setVisibility(View.VISIBLE);
+            if (sep != null) {
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(dp(1), ViewGroup.LayoutParams.MATCH_PARENT);
+                slp.setMargins(dp(12), 0, dp(16), 0);
+                sep.setLayoutParams(slp);
+            }
+            if (optionsScroll != null) {
+                optionsScroll.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+            }
+            if (mCatAppearance != null) mCatAppearance.requestFocus();
+        } else {
+            if (mobileScroll != null) mobileScroll.setVisibility(View.VISIBLE);
+            if (desktopCol != null) desktopCol.setVisibility(View.GONE);
+            if (sep != null) {
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
+                slp.setMargins(0, 0, 0, dp(8));
+                sep.setLayoutParams(slp);
+            }
+            if (optionsScroll != null) {
+                optionsScroll.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            }
+            buildMobileCategoryTabs();
+        }
+    }
+
+    private void buildMobileCategoryTabs() {
+        if (mMobileCategoriesRow == null) return;
+        mMobileCategoriesRow.removeAllViews();
+        String[] labels = {"Appearance", "Interface", "Browsing", "Playback"};
+        for (int i = 0; i < labels.length; i++) {
+            final int idx = i;
+            Button tab = new Button(getContext());
+            tab.setText(labels[i]);
+            tab.setAllCaps(false);
+            tab.setTextSize(13f);
+            tab.setMinWidth(0);
+            tab.setMinimumWidth(0);
+            tab.setMinHeight(0);
+            tab.setMinimumHeight(dp(36));
+            tab.setPadding(dp(12), dp(6), dp(12), dp(6));
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(36));
+            lp.setMarginEnd(dp(8));
+            tab.setLayoutParams(lp);
+            tab.setOnClickListener(v -> selectCategory(idx));
+            mMobileCatButtons[i] = tab;
+            mMobileCategoriesRow.addView(tab);
+        }
+        updateMobileCategoryTabStyles();
+    }
+
+    private void updateMobileCategoryTabStyles() {
+        int accent = mPrefs.getAccentColor();
+        for (int i = 0; i < mMobileCatButtons.length; i++) {
+            Button tab = mMobileCatButtons[i];
+            if (tab == null) continue;
+            boolean active = (i == mSelectedCategory);
+            GradientDrawable gd = new GradientDrawable();
+            gd.setCornerRadius(dp(8));
+            gd.setColor(active ? Color.parseColor("#1F334A") : Color.parseColor("#161E28"));
+            gd.setStroke(active ? dp(2) : dp(1), active ? accent : Color.parseColor("#253243"));
+            tab.setBackground(gd);
+            tab.setTextColor(active ? Color.WHITE : Color.parseColor("#9AA4B2"));
+            tab.setTypeface(active ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT);
         }
     }
 
@@ -103,6 +214,7 @@ public class SettingsDialog extends Dialog {
         if (mCatInterface != null) mCatInterface.setSelected(index == 1);
         if (mCatBrowsing != null) mCatBrowsing.setSelected(index == 2);
         if (mCatPlayback != null) mCatPlayback.setSelected(index == 3);
+        updateMobileCategoryTabStyles();
 
         if (mOptionsContainer == null) return;
         mOptionsContainer.removeAllViews();
@@ -272,6 +384,23 @@ public class SettingsDialog extends Dialog {
     }
 
     private void populateBrowsingOptions() {
+        addHeader("SIMPLE AD BLOCKER");
+
+        boolean adBlockOn = mPrefs.isAdBlockEnabled();
+        addOption("Simple Ad Blocking: Enabled (Blocks ad networks & popups)", adBlockOn, () -> {
+            mPrefs.setAdBlockEnabled(true);
+            if (mListener != null) mListener.onAdBlockChanged(true);
+            selectCategory(2);
+        });
+        addOption("Simple Ad Blocking: Disabled (Allow all page requests)", !adBlockOn, () -> {
+            mPrefs.setAdBlockEnabled(false);
+            if (mListener != null) mListener.onAdBlockChanged(false);
+            selectCategory(2);
+        });
+
+        int blockedCount = (mListener != null) ? mListener.getBlockedAdsCount() : 0;
+        addInfoText("Blocked ad/tracker requests this session: " + blockedCount);
+
         addHeader("DEFAULT WEBSITE");
 
         String currentUrl = mPrefs.getHomeUrl();
@@ -301,7 +430,7 @@ public class SettingsDialog extends Dialog {
         addHeader("DEVICE INFORMATION");
         String summary = mDeviceManager != null ? mDeviceManager.getDeviceSummary() : "Universal Runtime";
         addInfoText("Detected hardware: " + summary);
-        addInfoText("Batman Universal Player Version 1.0.0 (Build 1)");
+        addInfoText("Batman Universal Player Version 1.1 (Build 2)");
     }
 
     private void showEditHomeUrlDialog() {

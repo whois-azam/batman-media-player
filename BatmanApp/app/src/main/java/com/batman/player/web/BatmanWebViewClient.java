@@ -11,6 +11,8 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import com.batman.player.data.BatmanPreferences;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Locale;
@@ -26,9 +28,13 @@ public class BatmanWebViewClient extends WebViewClient {
     }
 
     private final WebEventListener mListener;
+    private final BatmanPreferences mPrefs;
+    private final BatmanAdBlocker mAdBlocker;
+    private boolean mEnforceMobileViewport;
+    private volatile String mCurrentPageHost = null;
 
     // Performance, Polyfill & Universal Video Interceptor injection
-    private static final String STEALTH_AND_PERF_JS = 
+    private static final String STEALTH_AND_PERF_JS =
         "(function() {" +
         "  if (typeof globalThis === 'undefined') { window.globalThis = window; }" +
         "  if (typeof queueMicrotask === 'undefined') { window.queueMicrotask = function(cb) { Promise.resolve().then(cb); }; }" +
@@ -104,15 +110,79 @@ public class BatmanWebViewClient extends WebViewClient {
         "  }" +
         "})();";
 
-    public BatmanWebViewClient(WebEventListener listener) {
+    // Forces narrow mobile portrait pages into device width and blocks horizontal overflow
+    private static final String MOBILE_VIEWPORT_JS =
+        "(function() {" +
+        "  var vpContent = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover';" +
+        "  var metas = document.querySelectorAll('meta[name=\"viewport\"]');" +
+        "  if (metas.length > 0) {" +
+        "    metas[0].setAttribute('content', vpContent);" +
+        "  } else if (document.head) {" +
+        "    var m = document.createElement('meta');" +
+        "    m.name = 'viewport';" +
+        "    m.content = vpContent;" +
+        "    document.head.insertBefore(m, document.head.firstChild);" +
+        "  }" +
+        "  var rid = 'batman-mobile-responsive-css';" +
+        "  if (!document.getElementById(rid) && document.head) {" +
+        "    var rs = document.createElement('style');" +
+        "    rs.id = rid;" +
+        "    rs.textContent = 'html, body { max-width: 100% !important; overflow-x: hidden !important; } ' +" +
+        "                     '*, *::before, *::after { box-sizing: border-box !important; } ' +" +
+        "                     'img { max-width: 100% !important; height: auto; } ' +" +
+        "                     'video, iframe, embed, object, svg { max-width: 100% !important; } ' +" +
+        "                     'table, pre, code { max-width: 100% !important; overflow-x: auto !important; }';" +
+        "    document.head.appendChild(rs);" +
+        "  }" +
+        "})();";
+
+    // Lightweight cosmetic ad hiding and popup suppression
+    private static final String ADBLOCK_COSMETIC_JS =
+        "(function() {" +
+        "  try { window.open = function() { return null; }; } catch(e) {}" +
+        "  var aid = 'batman-adblock-css';" +
+        "  if (!document.getElementById(aid) && document.head) {" +
+        "    var s = document.createElement('style');" +
+        "    s.id = aid;" +
+        "    s.textContent = 'ins.adsbygoogle, [id^=\"div-gpt-ad\"], .adsbygoogle, ' +" +
+        "                    '.ad-banner, .ad-container, .ad-wrapper, .sponsored-ad, ' +" +
+        "                    'iframe[src*=\"doubleclick.net\"], iframe[src*=\"googlesyndication\"], ' +" +
+        "                    'iframe[src*=\"adsterra\"], iframe[src*=\"popads\"], ' +" +
+        "                    'iframe[src*=\"exoclick\"], iframe[src*=\"taboola\"] ' +" +
+        "                    '{ display: none !important; height: 0 !important; visibility: hidden !important; }';" +
+        "    document.head.appendChild(s);" +
+        "  }" +
+        "})();";
+
+    public BatmanWebViewClient(WebEventListener listener, BatmanPreferences prefs, boolean enforceMobileViewport) {
         mListener = listener;
+        mPrefs = prefs;
+        mAdBlocker = new BatmanAdBlocker();
+        mEnforceMobileViewport = enforceMobileViewport;
+    }
+
+    public void setEnforceMobileViewport(boolean enforce) {
+        mEnforceMobileViewport = enforce;
+    }
+
+    public BatmanAdBlocker getAdBlocker() {
+        return mAdBlocker;
+    }
+
+    private boolean isAdBlockingEnabled() {
+        return mPrefs == null || mPrefs.isAdBlockEnabled();
     }
 
     @Override
     public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
         if (request != null && request.getUrl() != null) {
-            WebResourceResponse resp = handleChunkIntercept(view.getContext(), request.getUrl().toString());
+            String url = request.getUrl().toString();
+            WebResourceResponse resp = handleChunkIntercept(view.getContext(), url);
             if (resp != null) return resp;
+
+            if (!request.isForMainFrame() && isAdBlockingEnabled() && mAdBlocker.isAdRequest(url, mCurrentPageHost)) {
+                return mAdBlocker.createEmptyResponse();
+            }
         }
         return super.shouldInterceptRequest(view, request);
     }
@@ -121,6 +191,10 @@ public class BatmanWebViewClient extends WebViewClient {
     public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
         WebResourceResponse resp = handleChunkIntercept(view.getContext(), url);
         if (resp != null) return resp;
+
+        if (isAdBlockingEnabled() && mAdBlocker.isAdRequest(url, mCurrentPageHost)) {
+            return mAdBlocker.createEmptyResponse();
+        }
         return super.shouldInterceptRequest(view, url);
     }
 
@@ -168,12 +242,14 @@ public class BatmanWebViewClient extends WebViewClient {
         if (host == null) return true;
         host = host.toLowerCase(Locale.ROOT);
 
-        // Block known malicious ad redirect / scam schemes
-        if (host.contains("adsterra") || host.contains("popads") || host.contains("propeller") ||
-            host.contains("clickadu") || host.contains("traffic") || host.contains("captcha") ||
-            host.contains("robot") || host.contains("push") || host.contains("notify") || 
-            host.contains("adserver") || host.contains("trk") || host.contains("track")) {
-            return true; // Block ad hijack
+        // Block known ad redirects and popunders when ad blocker is enabled
+        if (isAdBlockingEnabled() && mAdBlocker.isAdRequest(url, mCurrentPageHost)) {
+            return true;
+        }
+
+        // Block known scam redirect schemes even when ad blocker is off
+        if (host.contains("captcha") || host.contains("robot") || host.contains("push") || host.contains("notify")) {
+            return true;
         }
 
         // Allow web schemes
@@ -181,7 +257,7 @@ public class BatmanWebViewClient extends WebViewClient {
             return false;
         }
 
-        // Block dangerous / non-web schemes (intent:, market:, tel:, mailto:)
+        // Block dangerous or non-web schemes (intent:, market:, tel:, mailto:)
         return true;
     }
 
@@ -194,12 +270,25 @@ public class BatmanWebViewClient extends WebViewClient {
                u.contains(".m3u8?") || u.contains(".mpd?") || u.contains(".mp4?");
     }
 
+    private void injectPageScripts(WebView view) {
+        if (view == null) return;
+        view.evaluateJavascript(STEALTH_AND_PERF_JS, null);
+        if (mEnforceMobileViewport) {
+            view.evaluateJavascript(MOBILE_VIEWPORT_JS, null);
+        }
+        if (isAdBlockingEnabled()) {
+            view.evaluateJavascript(ADBLOCK_COSMETIC_JS, null);
+        }
+    }
+
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
         super.onPageStarted(view, url, favicon);
-        if (view != null) {
-            view.evaluateJavascript(STEALTH_AND_PERF_JS, null);
-        }
+        try {
+            Uri parsed = Uri.parse(url);
+            mCurrentPageHost = parsed.getHost() != null ? parsed.getHost().toLowerCase(Locale.ROOT) : null;
+        } catch (Exception ignored) {}
+        injectPageScripts(view);
         if (mListener != null) {
             mListener.onPageStarted(url);
         }
@@ -208,9 +297,7 @@ public class BatmanWebViewClient extends WebViewClient {
     @Override
     public void onPageFinished(WebView view, String url) {
         super.onPageFinished(view, url);
-        if (view != null) {
-            view.evaluateJavascript(STEALTH_AND_PERF_JS, null);
-        }
+        injectPageScripts(view);
         if (mListener != null) {
             mListener.onPageFinished(url);
         }
