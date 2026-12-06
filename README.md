@@ -1,6 +1,6 @@
 # Batman
 
-Batman is an Android app I made to make watching websites less painful. It opens the sites you already use in a clean full-window view, plays their videos with its own player, blocks mobile ad junk, and changes its layout depending on whether you're on a phone, a tablet or a TV.
+Batman is an Android app I made to make watching websites less painful. It opens the sites you already use in a clean full-window view, plays their videos with its own player, blocks mobile ad junk, and changes its layout depending on whether you're on a phone, a tablet or a TV or any device with a screen.
 
 It works on phones, tablets, foldables, Chromebooks, Android TV and Google TV.
 
